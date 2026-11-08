@@ -1,29 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
     <head>
         <script src="script.js" defer></script>
         <link rel="stylesheet" href="style.css" />
         <title>Центр инициатив ТПУ</title>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
-<body >
+<body>
     <div class="top-line">
         <h1>Инициативы ТПУ</h1>
     </div>
-    <h2>Добро пожаловать на сайт центр инициатив НИ ТПУ</h2>
-    <img class="tpu-logo" src="image/TPU-logo.jpg" alt="Логотип ТПУ">
-    <section class="verification-section">
-        <h3>Для продолжения нужно подтвердить свою личность</h3>
-        <h4>Войдите по почте ТПУ. Мы пришлем код подтверждения</h4>
-        <input class="email-input" type="email" placeholder="pochta@tpu.ru">
-        <button type="submit" class="get-code-button">Получить код</button>
-        <p class="error-message-email">Ошибка. Неверно введена почта или она не принадлежит ТПУ</p>
-    </section>
+    <main class="page auth-page">
+        <div class="page-head">
+            <h2>Добро пожаловать в Центр инициатив НИ ТПУ</h2>
+            <p class="subtitle">Войдите по почте ТПУ, чтобы создавать инициативы и поддерживать идеи других студентов.</p>
+        </div>
 
-    <section class="give-code-section">
-        <h5>Введите шестизначный код подтверждения ниже</h5>
-        <input class="code-input" type="text" placeholder="123456">
-        <button type="submit" class="give-code-button">Подтвердить код</button>
-    </section>
+        <img class="tpu-logo" src="image/TPU-logo.jpg" alt="Логотип ТПУ">
+
+        <section class="card auth-card">
+            <section class="verification-section" id="verification-section">
+                <h3>Для продолжения нужно подтвердить свою личность</h3>
+                <p class="section-hint">Войдите по почте ТПУ. Мы пришлём код подтверждения.</p>
+                <p class="field">
+                    <label class="field-label" for="email">Почта ТПУ</label>
+                    <input class="email-input" id="email" type="email" placeholder="pochta@tpu.ru" autocomplete="email">
+                </p>
+                <p class="error-message-email" id="error-message-email">Ошибка. Неверно введена почта или она не принадлежит ТПУ</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary get-code-button" id="get-code-button">Получить код</button>
+                </div>
+            </section>
+
+            <section class="give-code-section" id="give-code-section">
+                <h3>Введите шестизначный код подтверждения</h3>
+                <p class="section-hint">Код отправлен на <span id="sent-email">почту ТПУ</span>. Проверьте входящие письма.</p>
+                <p class="field">
+                    <label class="field-label" for="code">Код из письма</label>
+                    <input class="code-input" id="code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+                </p>
+                <p class="error-message-code" id="error-message-code">Введите шестизначный код подтверждения</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary give-code-button" id="give-code-button">Подтвердить код</button>
+                </div>
+            </section>
+
+            <p class="success-message" id="success-message">Почта подтверждена. Теперь вы можете создавать инициативы и подписывать чужие идеи.</p>
+        </section>
+    </main>
 </body>
 </html>
