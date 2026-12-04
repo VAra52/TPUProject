@@ -1,92 +1,220 @@
+:root {
+    --accent: #26b303;
+    --accent-dark: #1d8a02;
+    --ink: #1c2418;
+    --muted: #6b7566;
+    --line: #e2e7df;
+    --bg: #f4f7f2;
+    --card: #ffffff;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(28, 36, 24, 0.08);
+}
+
 html,
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
 }
 
+body {
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+}
+
 .top-line {
     width: 100%;
-    min-height: 5rem;
-    padding: 1rem 1rem 0;
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(1rem, 4vw, 2rem);
     box-sizing: border-box;
-    background-color: #26b303;
+    background: linear-gradient(135deg, #26b303, #1d8a02);
+    box-shadow: 0 2px 12px rgba(28, 36, 24, 0.15);
 }
 
 h1 {
-    padding-left: 0.5rem;
     margin: 0;
+    padding: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #000000;
     text-align: left;
+}
+
+.page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+}
+
+.auth-page {
+    max-width: 760px;
+}
+
+.page-head {
+    text-align: center;
+    margin-bottom: 1.5rem;
 }
 
 h2 {
     text-align: center;
+    font-size: 1.9rem;
+    margin: 0 0 0.6rem;
+}
+
+.subtitle {
+    max-width: 640px;
+    margin: 0 auto;
+    color: var(--muted);
+    line-height: 1.6;
 }
 
 .tpu-logo {
     display: block;
-    width: 200px;
-    margin: 0 auto;
+    width: 160px;
+    margin: 0 auto 1.5rem;
+    border-radius: 12px;
 }
 
-.verification-section,
-.give-code-section {
-    width: min(700px, 90%);
-    margin: 0 auto;
-    padding: 1rem;
-    box-sizing: border-box;
-    text-align: left;
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
-/*скрываю поле ввода кода до того, пока не пройдет проверка ввода почты*/
+.auth-card {
+    padding: 1.75rem;
+}
+
+.verification-section h3,
+.give-code-section h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.section-hint {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* Поле ввода кода скрыто, пока почта не прошла проверку */
 .give-code-section {
     display: none;
 }
 
-/*текст над полем ввода почты*/
-.verification-section h4 {
-    font-size: 1rem;
-    color: #535353;
+.field {
+    margin: 0 0 1rem;
 }
 
-.email-input{
+.field-label {
     display: block;
-    width: 50%;
-    padding: 0.5rem;
-    box-sizing: border-box;
-    border: 1px solid #535353;
-    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
 }
 
-.get-code-button, .give-code-button {
-    display: block;
-    margin-top: 0.3rem;
-    padding: 0.3rem;
-    width: 20%;
-    box-sizing: border-box;
-    border: 1px solid #535353;
-    border-radius: 4px;
-    background-color: #26b303;
-    color: #ffffff;
-    cursor: pointer;
-}
-
-.error-message-email {
-    display: none;
-    color: red;
-}
-
-/*текст над полем ввода кода*/
-.give-code-section h5 {
-    margin: -1rem 1rem 1rem 0;
-    font-size: 1rem;
-}
-
+.email-input,
 .code-input {
-    display: block;
-    width: 20%;
-    padding: 0.5rem;
+    width: 100%;
     box-sizing: border-box;
-    border: 1px solid #535353;
-    border-radius: 4px;
+    font: inherit;
+    color: var(--ink);
+    background: #fbfcfb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.email-input:focus,
+.code-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(38, 179, 3, 0.15);
+}
+
+.email-input::placeholder,
+.code-input::placeholder {
+    color: #a4ad9f;
+}
+
+/* Поле кода — с увеличенным интервалом между цифрами */
+.code-input {
+    letter-spacing: 0.4em;
     text-align: center;
+    font-weight: 600;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn {
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 0.85rem 1.6rem;
+    cursor: pointer;
+    transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(38, 179, 3, 0.28);
+}
+
+.btn-primary:hover {
+    background: var(--accent-dark);
+}
+
+.error-message-email,
+.error-message-code {
+    display: none;
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.9rem;
+    color: #b3261e;
+    background: #fdecea;
+    border: 1px solid #f6c9c5;
+    border-radius: 10px;
+}
+
+.success-message {
+    display: none;
+    margin: 0;
+    padding: 1rem 1.1rem;
+    color: var(--accent-dark);
+    background: #eef7ea;
+    border: 1px solid #cfebc6;
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .auth-card {
+        padding: 1.25rem;
+    }
+
+    h2 {
+        font-size: 1.6rem;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
 }

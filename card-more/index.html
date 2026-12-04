@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <script src="script.js" defer></script>
+        <link rel="stylesheet" href="style.css" />
+        <title>Центр инициатив ТПУ</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+<body>
+    <div class="top-line">
+        <h1>Инициативы ТПУ</h1>
+    </div>
+    <main class="page">
+        <div class="page-head">
+            <h2>Просмотр инициативы</h2>
+            <p class="subtitle">Полная информация об инициативе: описание, категория, даты публикации и сбора подписей, текущая поддержка студентов.</p>
+        </div>
+
+        <div class="layout" id="initiative-layout">
+            <section class="card initiative-card" aria-labelledby="initiative-title">
+                <div class="initiative-head">
+                    <span class="category-badge" id="initiative-category">Инициатива</span>
+                    <span class="status-badge" id="initiative-status">Сбор подписей</span>
+                </div>
+
+                <h3 class="initiative-title" id="initiative-title">Загрузка инициативы...</h3>
+
+                <div class="initiative-meta">
+                    <span id="initiative-created">Опубликовано —</span>
+                    <span class="initiative-deadline" id="initiative-deadline">Сбор подписей до —</span>
+                </div>
+
+                <div class="details">
+                    <h4>Информация об инициативе</h4>
+                    <div class="details-item bio-field">
+                        <p class="initiative-bio" id="initiative-bio">Описание загружается...</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a class="btn btn-secondary" href="../main-page/index.html">К списку инициатив</a>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="card stat-card countdown-card">
+                    <span class="stat-label">До конца сбора подписей</span>
+                    <div class="countdown" id="countdown">
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-days">30</span><span class="countdown-unit">дней</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-hours">00</span><span class="countdown-unit">часов</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-minutes">00</span><span class="countdown-unit">минут</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-seconds">00</span><span class="countdown-unit">секунд</span></div>
+                    </div>
+                </div>
+
+                <div class="card stat-card signers-card">
+                    <span class="stat-label">Уже подписали инициативу</span>
+                    <div class="signers-number">
+                        <span id="signers-count">0</span><span class="signers-goal">/ 200</span>
+                    </div>
+                    <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+                    <p class="signers-hint" id="signers-hint">Осталось собрать 0 подписей</p>
+                    <button type="button" class="btn btn-sign" id="sign-btn">Подписать инициативу</button>
+                </div>
+            </aside>
+        </div>
+
+        <section class="card not-found-card" id="not-found" hidden>
+            <h3>Инициатива не найдена</h3>
+            <p>Возможно, ссылка устарела или инициатива была удалена.</p>
+            <a class="btn btn-secondary" href="../main-page/index.html">К списку инициатив</a>
+        </section>
+    </main>
+</body>
+</html>

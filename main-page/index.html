@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <script src="script.js" defer></script>
+        <link rel="stylesheet" href="style.css" />
+        <title>Центр инициатив ТПУ</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+<body>
+    <div class="top-line">
+        <h1>Инициативы ТПУ</h1>
+    </div>
+    <main class="page">
+        <div class="page-head">
+            <h2>Инициативы студентов ТПУ</h2>
+            <p class="subtitle">Поддержите идеи, которые хочется увидеть в университете. У каждой инициативы есть 30 дней, чтобы собрать 1000 подписей.</p>
+        </div>
+
+        <section class="card cta-card">
+            <div class="cta-text">
+                <h3>Есть новая идея?</h3>
+                <p>Создайте свою инициативу, опишите проблему и предложите решение — университет увидит её после публикации.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="create-btn">Создать инициативу</button>
+        </section>
+
+        <h3 class="list-title">Список инициатив</h3>
+        <section class="initiatives-list" id="initiatives-list"></section>
+        <p class="empty-state" id="empty-state" hidden>Пока нет опубликованных инициатив. Станьте первым автором идеи!</p>
+    </main>
+</body>
+</html>

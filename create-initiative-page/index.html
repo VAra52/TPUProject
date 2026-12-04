@@ -1,27 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
+ <!DOCTYPE html>
+<html lang="ru">
     <head>
         <script src="script.js" defer></script>
         <link rel="stylesheet" href="style.css" />
         <title>Центр инициатив ТПУ</title>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
     </head>
-<body >
+<body>
     <div class="top-line">
         <h1>Инициативы ТПУ</h1>
     </div>
-    <h2>Меню создания своей инициативы</h2>
-    <section>
-        <p>Заголовок инициативы: <input class="topic" type="text"></p>
-        <p>Выберете категорию инициативы: <select id="my-select" name="choice">
-                                          <option value="val1">Общежитие</option>
-                                          <option value="val2">Спорт</option>
-                                          <option value="val3">Наука</option>
-                                          <option value="val4">Творчество</option>
-                                          <option value="val5">Цифровая</option>
-                                          <option value="val6">Академические</option>
-                                          <option value="val7">Профком</option>
-                                                                    </select></p>
-        <p>Текст инициативы:</p><p><textarea class="initiative-text" name="initiative-text" rows="25" cols="100"></textarea></p>
-    </section>
+    <main class="page">
+        <div class="page-head">
+            <h2>Меню создания своей инициативы</h2>
+            <p class="subtitle">Предложите идею, которую должен поддержать университет. После публикации инициатива открывает сбор подписей на 30 дней.</p>
+        </div>
+
+        <div class="layout">
+            <section class="card form-card">
+                <p class="field">
+                    <label class="field-label" for="topic">Заголовок инициативы</label>
+                    <input class="topic" id="topic" type="text" placeholder="Например: Велосипедные парковки у корпусов ТПУ">
+                </p>
+                <p class="field">
+                    <label class="field-label" for="my-select">Выберите категорию инициативы</label>
+                    <select id="my-select" name="choice">
+                        <option value="val1">Общежитие</option>
+                        <option value="val2">Спорт</option>
+                        <option value="val3">Наука</option>
+                        <option value="val4">Творчество</option>
+                        <option value="val5">Цифровая</option>
+                        <option value="val6">Академические</option>
+                        <option value="val7">Профком</option>
+                    </select>
+                </p>
+                <p class="field">
+                    <label class="field-label" for="initiative-text">Текст инициативы</label>
+                    <textarea class="initiative-text" id="initiative-text" name="initiative-text" rows="14" maxlength="2000" placeholder="Опишите проблему, ваше предложение и ожидаемый результат..."></textarea>
+                    <span class="char-counter"><span id="char-count">0</span> / 2000</span>
+                </p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="publish-btn">Опубликовать инициативу</button>
+                </div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="card stat-card countdown-card">
+                    <span class="stat-label">До конца сбора подписей</span>
+                    <div class="countdown" id="countdown">
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-days">30</span><span class="countdown-unit">дней</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-hours">00</span><span class="countdown-unit">часов</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-minutes">00</span><span class="countdown-unit">минут</span></div>
+                        <div class="countdown-cell"><span class="countdown-value" id="cd-seconds">00</span><span class="countdown-unit">секунд</span></div>
+                    </div>
+                </div>
+
+                <div class="card stat-card signers-card">
+                    <span class="stat-label">Уже подписали инициативу</span>
+                    <div class="signers-number">
+                        <span id="signers-count">0</span><span class="signers-goal">/ 200</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <p class="signers-hint" id="signers-hint">Осталось собрать 0 подписей</p>
+                    <button type="button" class="btn btn-sign" id="sign-btn">Подписать инициативу</button>
+                </div>
+            </aside>
+        </div>
+    </main>
 </body>
+</html>
