@@ -8,7 +8,7 @@ import io.ktor.server.routing.*
 fun Application.configureRouting() {
     val config = environment.config
     val jwtService = JwtService(config)
-    val authService = AuthService(config, jwtService, environment.log)
+    val authService = AuthService(config, jwtService, Mailer(config), environment.log)
     val initiativeService = InitiativeService(config)
 
     routing {

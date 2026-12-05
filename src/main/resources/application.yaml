@@ -25,7 +25,7 @@ auth:
     - "tpu.ru"                      # домен университета
   codeTtlMinutes: 10
   maxAttempts: 5
-  devPrintCode: true                 # код пишется в консоль вместо письма
+  devPrintCode: "$DEV_PRINT_CODE:true"             # код пишется в письмо
   codeSecret: "$CODE_SECRET:dev-code-secret-change-me"
 
 jwt:
@@ -43,3 +43,12 @@ cors:
   allowedOrigins:
     - "http://localhost:63342"
     - "http://localhost:8000"
+
+mail:
+  enabled: "$MAIL_ENABLED:false"
+  host: "$MAIL_HOST:smtp.example.com"
+  port: "$MAIL_PORT:465"
+  security: "$MAIL_SECURITY:ssl"
+  username: "$MAIL_USERNAME:user@example.com"
+  password: "$MAIL_PASSWORD:change-me"
+  from: "$MAIL_FROM:no-reply@example.com"

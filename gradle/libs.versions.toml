@@ -7,6 +7,7 @@ flaxoos = "2.3.0"
 kotlin = "2.4.20"
 logback = "1.6.3"
 postgresql = "42.7.13"
+angus-mail = "2.0.3"
 
 [libraries]
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
@@ -18,6 +19,7 @@ flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", versio
 flaxoos-ktor-server-rateLimiting = { module = "io.github.flaxoos:ktor-server-rate-limiting", version.ref = "flaxoos" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+angus-mail = { module = "org.eclipse.angus:angus-mail", version.ref = "angus-mail" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

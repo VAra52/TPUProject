@@ -29,6 +29,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me-at-least-32-chars}
       CODE_SECRET: ${CODE_SECRET:-dev-code-secret-change-me}
       VOTE_SECRET: ${VOTE_SECRET:-dev-vote-secret-change-me}
+      DEV_PRINT_CODE: ${DEV_PRINT_CODE:-true}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.example.com}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_SECURITY: ${MAIL_SECURITY:-ssl}
+      MAIL_USERNAME: ${MAIL_USERNAME:-user@example.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-change-me}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@example.com}
 
 volumes:
   pgdata:

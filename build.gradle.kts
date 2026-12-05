@@ -36,7 +36,9 @@ dependencies {
 
     implementation(libs.flaxoos.ktor.server.rateLimiting)
     implementation(libs.logback.classic)
+    implementation(libs.angus.mail)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
+
 }

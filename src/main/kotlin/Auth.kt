@@ -65,8 +65,9 @@ private sealed interface VerifyResult {
 class AuthService(
     config: ApplicationConfig,
     private val jwt: JwtService,
+    private val mailer: Mailer,
     private val log: Logger
-) {
+)  {
     private val allowedDomains = config.property("auth.allowedDomains").getList().map { it.lowercase() }
     private val ttlMillis = config.property("auth.codeTtlMinutes").getString().toLong() * 60_000
     private val maxAttempts = config.property("auth.maxAttempts").getString().toInt()
@@ -95,7 +96,7 @@ class AuthService(
                         )
                     }
                 }
-                LoginCodes.deleteWhere { LoginCodes.email eq email }   // старый код отменяется
+                LoginCodes.deleteWhere { LoginCodes.email eq email }
                 LoginCodes.insert {
                     it[LoginCodes.email] = email
                     it[LoginCodes.codeHash] = codeHash
@@ -104,11 +105,24 @@ class AuthService(
             }
         }
 
+        if (mailer.enabled) {
+            try {
+                mailer.sendLoginCode(email, code, ttlMillis / 60_000)
+            } catch (e: Exception) {
+                log.error("Failed to send login code email", e)
+                withContext(Dispatchers.IO) {
+                    transaction { LoginCodes.deleteWhere { LoginCodes.email eq email } }
+                }
+                throw ApiException(
+                    HttpStatusCode.ServiceUnavailable,
+                    "email_send_failed",
+                    "Не удалось отправить письмо, попробуйте позже"
+                )
+            }
+        }
+
         if (devPrintCode) {
             log.info("DEV login code for {}: {}", email, code)
-        } else {
-            // TODO: отправка настоящего письма
-            log.warn("Email sending is not implemented yet")
         }
     }
 
