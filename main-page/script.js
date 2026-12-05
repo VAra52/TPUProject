@@ -4,7 +4,7 @@
 const COLLECT_DAYS = 30;
 
 // Цель по подписям. Нужна, чтобы посчитать ширину прогресс-бара
-const VOTES_GOAL = 1000;
+const VOTES_GOAL = 200;
 
 // ===== Элементы страницы =====
 
@@ -39,7 +39,7 @@ const FALLBACK_INITIATIVES = [
         bio: 'поставьте толчки как в японии',
         nVote: 0,
         myVote: false,
-        createAt: '2024-06-10T12:00:00',
+        createAt: '2026-11-12T14:26:00',
     },
 ];
 
