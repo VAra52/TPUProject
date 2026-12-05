@@ -28,7 +28,7 @@ const FALLBACK_INITIATIVES = [
         bio: 'поставьте толчки как в японии',
         nVote: 0,
         myVote: false,
-        createAt: '2026-11-05T12:00:00',
+        createAt: '2026-12-04T09:18:00',
     },
 ];
 
