@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
     <head>
+        <script src="../common/api.js" defer></script>
         <script src="script.js" defer></script>
         <link rel="stylesheet" href="style.css" />
         <title>Центр инициатив ТПУ</title>
@@ -39,6 +40,7 @@
                 </div>
 
                 <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="delete-btn" hidden>Удалить инициативу</button>
                     <a class="btn btn-secondary" href="../main-page/index.html">К списку инициатив</a>
                 </div>
             </section>
@@ -62,6 +64,7 @@
                     <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
                     <p class="signers-hint" id="signers-hint">Осталось собрать 0 подписей</p>
                     <button type="button" class="btn btn-sign" id="sign-btn">Подписать инициативу</button>
+                    <p class="signers-error" id="signers-error" hidden></p>
                 </div>
             </aside>
         </div>

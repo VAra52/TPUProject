@@ -21,13 +21,20 @@ import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-@Serializable data class CreateInitiativeRequest(val title: String, val description: String)
+@Serializable
+data class CreateInitiativeRequest(val title: String, val description: String, val category: String = "other")
+
+/** Категории, которые принимает API. */
+private val ALLOWED_CATEGORIES = setOf(
+    "dormitory", "sport", "science", "creativity", "digital", "academic", "profkom", "other"
+)
 
 @Serializable
 data class InitiativeDto(
     val id: String,
     val title: String,
     val description: String,
+    val category: String,
     val voteCount: Int,
     val votedByMe: Boolean,
     val isMine: Boolean,
@@ -54,6 +61,7 @@ class InitiativeService(config: ApplicationConfig) {
         id = row[Initiatives.id].value.toString(),
         title = row[Initiatives.title],
         description = row[Initiatives.description],
+        category = row[Initiatives.category],
         voteCount = row[Initiatives.voteCount],
         votedByMe = voted,
         isMine = row[Initiatives.authorId].value == userId,
@@ -107,14 +115,18 @@ class InitiativeService(config: ApplicationConfig) {
         transaction { toDto(findRow(id), userId, hasVoted(userId, id)) }
     }
 
-    suspend fun create(userId: UUID, title: String, description: String): InitiativeDto {
+    suspend fun create(userId: UUID, title: String, description: String, category: String): InitiativeDto {
         val t = title.trim()
         val d = description.trim()
+        val c = category.trim().lowercase()
         if (t.length !in 3..120) {
             throw ApiException(HttpStatusCode.BadRequest, "validation_failed", "Название должно быть от 3 до 120 символов")
         }
         if (d.length !in 10..5000) {
             throw ApiException(HttpStatusCode.BadRequest, "validation_failed", "Описание должно быть от 10 до 5000 символов")
+        }
+        if (c !in ALLOWED_CATEGORIES) {
+            throw ApiException(HttpStatusCode.BadRequest, "validation_failed", "Неизвестная категория")
         }
         return withContext(Dispatchers.IO) {
             transaction {
@@ -122,6 +134,7 @@ class InitiativeService(config: ApplicationConfig) {
                     it[Initiatives.authorId] = userId
                     it[Initiatives.title] = t
                     it[Initiatives.description] = d
+                    it[Initiatives.category] = c
                 }.value
                 toDto(findRow(newId), userId, false)
             }
@@ -175,7 +188,7 @@ fun Route.initiativeRoutes(service: InitiativeService) {
             }
             post {
                 val body = call.receive<CreateInitiativeRequest>()
-                call.respond(HttpStatusCode.Created, service.create(call.userId(), body.title, body.description))
+                call.respond(HttpStatusCode.Created, service.create(call.userId(), body.title, body.description, body.category))
             }
             route("/{id}") {
                 get { call.respond(service.get(call.userId(), call.initiativeId())) }

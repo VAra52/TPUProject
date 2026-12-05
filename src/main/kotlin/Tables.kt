@@ -20,6 +20,7 @@ object Initiatives : UUIDTable("initiatives") {
     val authorId = reference("author_id", Users)
     val title = varchar("title", 120)
     val description = text("description")
+    val category = varchar("category", 50).default("other")
     val voteCount = integer("vote_count").default(0)
     val createdAt = timestamp("created_at").databaseGenerated()
 }

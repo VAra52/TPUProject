@@ -1,6 +1,7 @@
  <!DOCTYPE html>
 <html lang="ru">
     <head>
+        <script src="../common/api.js" defer></script>
         <script src="script.js" defer></script>
         <link rel="stylesheet" href="style.css" />
         <title>Центр инициатив ТПУ</title>
@@ -26,13 +27,14 @@
                 <p class="field">
                     <label class="field-label" for="my-select">Выберите категорию инициативы</label>
                     <select id="my-select" name="choice">
-                        <option value="val1">Общежитие</option>
-                        <option value="val2">Спорт</option>
-                        <option value="val3">Наука</option>
-                        <option value="val4">Творчество</option>
-                        <option value="val5">Цифровая</option>
-                        <option value="val6">Академические</option>
-                        <option value="val7">Профком</option>
+                        <option value="dormitory">Общежитие</option>
+                        <option value="sport">Спорт</option>
+                        <option value="science">Наука</option>
+                        <option value="creativity">Творчество</option>
+                        <option value="digital">Цифровая</option>
+                        <option value="academic">Академические</option>
+                        <option value="profkom">Профком</option>
+                        <option value="other">Другое</option>
                     </select>
                 </p>
                 <p class="field">
@@ -43,6 +45,7 @@
                 <div class="form-actions">
                     <button type="button" class="btn btn-primary" id="publish-btn">Опубликовать инициативу</button>
                 </div>
+                <p class="publish-error" id="publish-error" hidden></p>
             </section>
 
             <aside class="sidebar">
