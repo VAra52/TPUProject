@@ -38,6 +38,10 @@ jwt:
 voting:
   secret: "$VOTE_SECRET:dev-vote-secret-change-me"
 
+moderation:
+  admins:
+    - "aak454@tpu.ru"          # почта администратора (модератора)
+
 cors:
   allowAnyHost: true
   allowedOrigins:

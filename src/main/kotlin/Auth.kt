@@ -30,7 +30,7 @@ import javax.crypto.spec.SecretKeySpec
 @Serializable data class RequestCodeRequest(val email: String)
 @Serializable data class VerifyCodeRequest(val email: String, val code: String)
 @Serializable data class TokenResponse(val token: String, val expiresIn: Long)
-@Serializable data class MeResponse(val userId: String)
+@Serializable data class MeResponse(val userId: String, val email: String, val isAdmin: Boolean)
 
 class JwtService(config: ApplicationConfig) {
     val issuer = config.property("jwt.issuer").getString()

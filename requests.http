@@ -39,3 +39,22 @@ Authorization: Bearer {{token}}
 ### 8. убрать голос
 DELETE http://localhost:8080/initiatives/{{initiativeId}}/vote
 Authorization: Bearer {{token}}
+
+### 9. очередь модерации (только для админа)
+GET http://localhost:8080/admin/initiatives?status=pending
+Authorization: Bearer {{token}}
+
+### 10. опубликовать инициативу
+POST http://localhost:8080/admin/initiatives/{{initiativeId}}/approve
+Authorization: Bearer {{token}}
+
+### 11. отклонить инициативу с причиной
+POST http://localhost:8080/admin/initiatives/{{initiativeId}}/reject
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "reason": "Опишите проблему и решение подробнее" }
+
+### 12. удалить свою инициативу
+DELETE http://localhost:8080/initiatives/{{initiativeId}}
+Authorization: Bearer {{token}}

@@ -21,6 +21,10 @@ object Initiatives : UUIDTable("initiatives") {
     val title = varchar("title", 120)
     val description = text("description")
     val category = varchar("category", 50).default("other")
+    val status = varchar("status", 20).default("pending")
+    val rejectionReason = text("rejection_reason").nullable()
+    val moderatedAt = timestamp("moderated_at").nullable()
+    val publishedAt = timestamp("published_at").nullable()
     val voteCount = integer("vote_count").default(0)
     val createdAt = timestamp("created_at").databaseGenerated()
 }

@@ -38,15 +38,49 @@ class Mailer(config: ApplicationConfig) {
     }
 
     suspend fun sendLoginCode(to: String, code: String, ttlMinutes: Long) = withContext(Dispatchers.IO) {
+        sendMessage(
+            to = to,
+            subject = "Код входа в «Инициативы ТПУ»",
+            text = "Ваш код для входа «Инициативы ТПУ»: $code\n\n" +
+                    "Код действует $ttlMinutes минут. Если вы не запрашивали вход, просто проигнорируйте это письмо."
+        )
+    }
+
+    /** Сообщает автору результат модерации его инициативы. */
+    suspend fun sendModerationResult(
+        to: String,
+        title: String,
+        approved: Boolean,
+        reason: String? = null
+    ) = withContext(Dispatchers.IO) {
+        if (approved) {
+            sendMessage(
+                to = to,
+                subject = "Инициатива опубликована — Инициативы ТПУ",
+                text = "Здравствуйте!\n\n" +
+                        "Ваша инициатива «$title» прошла модерацию и опубликована на сайте «Инициативы ТПУ».\n\n" +
+                        "Теперь студенты могут подписывать её в течение 30 дней.\n\n" +
+                        "— Центр инициатив ТПУ"
+            )
+        } else {
+            sendMessage(
+                to = to,
+                subject = "Инициатива отклонена — Инициативы ТПУ",
+                text = "Здравствуйте!\n\n" +
+                        "Ваша инициатива «$title» не прошла модерацию.\n\n" +
+                        "Причина: ${reason ?: "не указана"}\n\n" +
+                        "Вы можете доработать идею и отправить новую инициативу.\n\n" +
+                        "— Центр инициатив ТПУ"
+            )
+        }
+    }
+
+    private fun sendMessage(to: String, subject: String, text: String) {
         val message = MimeMessage(session).apply {
             setFrom(InternetAddress(fromAddress, "Инициативы ТПУ", "UTF-8"))
             setRecipient(Message.RecipientType.TO, InternetAddress(to))
-            setSubject("Код входа в «Инициативы ТПУ»", "UTF-8")
-            setText(
-                "Ваш код для входа «Инициативы ТПУ»: $code\n\n" +
-                        "Код действует $ttlMinutes минут. Если вы не запрашивали вход, просто проигнорируйте это письмо.",
-                "UTF-8"
-            )
+            setSubject(subject, "UTF-8")
+            setText(text, "UTF-8")
         }
         Transport.send(message)
     }

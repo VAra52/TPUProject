@@ -43,6 +43,9 @@ const signersError = document.getElementById('signers-error');
 
 const deleteBtn = document.getElementById('delete-btn');
 
+const rejectionBox = document.getElementById('rejection-box');
+const rejectionReason = document.getElementById('rejection-reason');
+
 // ===== Состояние =====
 
 let current = null;      // инициатива из API
@@ -72,9 +75,9 @@ function getCategoryLabel(category) {
     return CATEGORY_LABELS[key] || 'Инициатива';
 }
 
-// Дедлайн = дата публикации + 30 дней (отдельного поля бэкенд не хранит)
+// Дедлайн = дата публикации + 30 дней
 function getDeadlineDate(initiative) {
-    const createdAt = new Date(initiative.createdAt);
+    const createdAt = new Date(initiative.publishedAt || initiative.createdAt);
     if (Number.isNaN(createdAt.getTime())) {
         return null;
     }
@@ -85,10 +88,26 @@ function isCollectionFinished() {
     return deadlineDate !== null && deadlineDate.getTime() <= Date.now();
 }
 
-function renderStatus(finished) {
+function renderStatus() {
+    const status = current ? current.status : 'approved';
+
+    statusBadge.classList.remove('is-active', 'is-finished', 'is-pending', 'is-rejected');
+
+    if (status === 'pending') {
+        statusBadge.textContent = 'На модерации';
+        statusBadge.classList.add('is-pending');
+        return;
+    }
+
+    if (status === 'rejected') {
+        statusBadge.textContent = 'Отклонена';
+        statusBadge.classList.add('is-rejected');
+        return;
+    }
+
+    const finished = isCollectionFinished();
     statusBadge.textContent = finished ? 'Сбор подписей завершён' : 'Сбор подписей идёт';
-    statusBadge.classList.toggle('is-finished', finished);
-    statusBadge.classList.toggle('is-active', !finished);
+    statusBadge.classList.add(finished ? 'is-finished' : 'is-active');
 }
 
 // Обновляет счётчик, прогресс-бар, подсказку и кнопку подписи
@@ -103,6 +122,17 @@ function renderSigners() {
     signersHint.textContent = left > 0
         ? 'Осталось собрать ' + left + ' подписей'
         : 'Цель по подписям достигнута';
+
+    if (current.status !== 'approved') {
+        signBtn.disabled = true;
+        signBtn.textContent = current.status === 'rejected'
+            ? 'Инициатива отклонена'
+            : 'Инициатива на модерации';
+        signersHint.textContent = current.status === 'rejected'
+            ? 'Автор получил причину отклонения'
+            : 'Подписи станут доступны после публикации';
+        return;
+    }
 
     if (isCollectionFinished()) {
         signBtn.disabled = true;
@@ -132,7 +162,8 @@ function renderInitiative(initiative) {
 
     const name = String(initiative.title || '').trim() || 'Без названия';
     const bio = String(initiative.description || '').trim();
-    const createdText = formatDate(initiative.createdAt);
+    const approved = initiative.status === 'approved';
+    const createdText = formatDate(approved ? (initiative.publishedAt || initiative.createdAt) : initiative.createdAt);
     const deadlineText = deadlineDate ? formatDate(deadlineDate) : '';
 
     document.title = name + ' — Инициативы ТПУ';
@@ -140,9 +171,10 @@ function renderInitiative(initiative) {
     categoryBadge.textContent = getCategoryLabel(initiative.category);
 
     createdElement.textContent = createdText
-        ? 'Опубликовано ' + createdText
+        ? (approved ? 'Опубликовано ' : 'Отправлено ') + createdText
         : 'Дата публикации не указана';
 
+    deadlineElement.hidden = !approved;
     deadlineElement.textContent = deadlineText
         ? 'Сбор подписей до ' + deadlineText
         : 'Дата окончания не указана';
@@ -150,11 +182,35 @@ function renderInitiative(initiative) {
     bioElement.textContent = bio || 'Описание пока не добавлено.';
     bioElement.classList.toggle('is-empty', !bio);
 
+    // Причина отклонения видна только там, где она есть
+    if (initiative.status === 'rejected' && initiative.rejectionReason) {
+        rejectionReason.textContent = initiative.rejectionReason;
+        rejectionBox.hidden = false;
+    } else {
+        rejectionBox.hidden = true;
+    }
+
     // Кнопка удаления видна только автору
     deleteBtn.hidden = !initiative.isMine;
 
-    renderStatus(isCollectionFinished());
+    renderStatus();
     renderSigners();
+
+    if (!approved) {
+        // До публикации обратный отсчёт не запускаем
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+        countdownBox.classList.add('is-finished');
+        countdownBox.innerHTML = '<div class="countdown-cell" style="grid-column: 1 / -1"><span class="countdown-value">' +
+            (initiative.status === 'rejected'
+                ? 'Инициатива отклонена'
+                : 'Отсчёт начнётся после публикации') +
+            '</span></div>';
+        return;
+    }
+
     startCountdown(deadlineDate);
 }
 
@@ -178,7 +234,7 @@ function startCountdown(deadline) {
         if (diff <= 0) {
             countdownBox.classList.add('is-finished');
             countdownBox.innerHTML = '<div class="countdown-cell" style="grid-column: 1 / -1"><span class="countdown-value">Время сбора подписей истекло</span></div>';
-            renderStatus(true);
+            renderStatus();
             renderSigners();
             clearInterval(countdownTimer);
             return;
@@ -233,7 +289,7 @@ function showNotFound(message) {
 // ===== Подпись / отмена подписи =====
 
 signBtn.addEventListener('click', async () => {
-    if (!current || isCollectionFinished()) {
+    if (!current || current.status !== 'approved' || isCollectionFinished()) {
         return;
     }
 
@@ -267,7 +323,7 @@ signBtn.addEventListener('click', async () => {
         }
         showSignError('Сервер недоступен. Попробуйте ещё раз.');
     } finally {
-        if (current && !isCollectionFinished()) {
+        if (current && current.status === 'approved' && !isCollectionFinished()) {
             signBtn.disabled = false;
             signBtn.textContent = current.votedByMe
                 ? 'Отменить подпись'

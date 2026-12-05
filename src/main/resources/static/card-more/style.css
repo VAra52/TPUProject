@@ -139,6 +139,30 @@ h2 {
     border-color: #f3d9b0;
 }
 
+.status-badge.is-pending {
+    color: #8a6d00;
+    background: #fff8e1;
+    border-color: #f0e0a8;
+}
+
+.status-badge.is-rejected {
+    color: #b00020;
+    background: #fdecec;
+    border-color: #f5c2c2;
+}
+
+.rejection-box {
+    margin: 0 0 1.5rem;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #b00020;
+    background: #fdecec;
+    border: 1px solid #f5c2c2;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
 .initiative-title {
     margin: 0 0 0.75rem;
     font-size: 1.7rem;

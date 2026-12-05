@@ -11,6 +11,7 @@ const VOTES_GOAL = 200;
 const listElement = document.getElementById('initiatives-list');
 const emptyState = document.getElementById('empty-state');
 const createBtn = document.getElementById('create-btn');
+const adminLink = document.getElementById('admin-link');
 
 // Названия категорий. Ключи совпадают с тем, что хранит бэкенд.
 const CATEGORY_LABELS = {
@@ -48,15 +49,15 @@ function formatDate(value) {
     });
 }
 
-// Дедлайн = дата создания + 30 дней (отдельного поля бэкенд не хранит).
+// Дедлайн = дата публикации + 30 дней (отдельного поля бэкенд не хранит).
 function getDeadline(initiative) {
-    const createdAt = new Date(initiative.createdAt);
+    const start = new Date(initiative.publishedAt || initiative.createdAt);
 
-    if (Number.isNaN(createdAt.getTime())) {
+    if (Number.isNaN(start.getTime())) {
         return '';
     }
 
-    return new Date(createdAt.getTime() + COLLECT_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    return new Date(start.getTime() + COLLECT_DAYS * 24 * 60 * 60 * 1000).toISOString();
 }
 
 // ===== Отрисовка карточек =====
@@ -80,7 +81,19 @@ function createInitiativeCard(initiative) {
     const categoryKey = String(initiative.category || '').toLowerCase();
     badge.textContent = CATEGORY_LABELS[categoryKey] || 'Инициатива';
 
-    top.append(title, badge);
+    const badges = document.createElement('div');
+    badges.className = 'initiative-badges';
+    badges.append(badge);
+
+    // Свои инициативы в статусе модерации тоже видны автору — помечаем их
+    if (initiative.status && initiative.status !== 'approved') {
+        const statusChip = document.createElement('span');
+        statusChip.className = 'status-chip is-' + initiative.status;
+        statusChip.textContent = initiative.status === 'rejected' ? 'Отклонена' : 'На модерации';
+        badges.append(statusChip);
+    }
+
+    top.append(title, badges);
 
     const bio = document.createElement('p');
     bio.className = 'initiative-bio';
@@ -90,10 +103,13 @@ function createInitiativeCard(initiative) {
     meta.className = 'initiative-meta';
 
     const created = document.createElement('span');
-    created.textContent = 'Опубликовано ' + formatDate(initiative.createdAt);
+    const publishedText = formatDate(initiative.publishedAt || initiative.createdAt);
+    created.textContent = initiative.status === 'approved'
+        ? 'Опубликовано ' + publishedText
+        : 'Отправлено ' + formatDate(initiative.createdAt);
     meta.append(created);
 
-    const deadlineText = formatDate(getDeadline(initiative));
+    const deadlineText = initiative.status === 'approved' ? formatDate(getDeadline(initiative)) : '';
 
     if (deadlineText) {
         const deadline = document.createElement('span');
@@ -132,10 +148,16 @@ function createInitiativeCard(initiative) {
     const hint = document.createElement('p');
     hint.className = 'votes-hint';
 
-    const left = VOTES_GOAL - Math.min(votes, VOTES_GOAL);
-    hint.textContent = left > 0
-        ? 'Осталось собрать ' + left + ' подписей'
-        : 'Цель по подписям достигнута';
+    if (initiative.status && initiative.status !== 'approved') {
+        hint.textContent = initiative.status === 'rejected'
+            ? 'Инициатива отклонена модератором'
+            : 'Ожидает проверки модератором';
+    } else {
+        const left = VOTES_GOAL - Math.min(votes, VOTES_GOAL);
+        hint.textContent = left > 0
+            ? 'Осталось собрать ' + left + ' подписей'
+            : 'Цель по подписям достигнута';
+    }
 
     const moreLink = document.createElement('a');
     moreLink.className = 'btn btn-more';
@@ -181,4 +203,24 @@ createBtn.addEventListener('click', () => {
     window.location.href = '../create-initiative-page/index.html';
 });
 
-renderInitiatives();
+// ===== Запуск =====
+
+async function boot() {
+    if (!requireAuth()) {
+        return;
+    }
+
+    // Кнопка модерации только для администратора
+    try {
+        const me = await getMe();
+        adminLink.hidden = !me.isAdmin;
+    } catch (error) {
+        if (error.message === 'unauthorized') {
+            return;
+        }
+    }
+
+    renderInitiatives();
+}
+
+boot();

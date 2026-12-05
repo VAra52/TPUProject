@@ -9,8 +9,9 @@ import io.ktor.server.routing.*
 fun Application.configureRouting() {
     val config = environment.config
     val jwtService = JwtService(config)
-    val authService = AuthService(config, jwtService, Mailer(config), environment.log)
-    val initiativeService = InitiativeService(config)
+    val mailer = Mailer(config)
+    val authService = AuthService(config, jwtService, mailer, environment.log)
+    val initiativeService = InitiativeService(config, mailer, environment.log)
 
     routing {
         get("/health") { call.respondText("ok") }
@@ -20,9 +21,10 @@ fun Application.configureRouting() {
 
         authRoutes(authService)
         initiativeRoutes(initiativeService)
+        moderationRoutes(initiativeService)
 
         authenticate("auth-jwt") {
-            get("/me") { call.respond(MeResponse(call.userId().toString())) }
+            get("/me") { call.respond(initiativeService.me(call.userId())) }
         }
 
         // Статика фронтенда из src/main/resources/static

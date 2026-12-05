@@ -3,11 +3,6 @@ const COLLECT_DAYS = 30;
 const SIGNERS_GOAL = 200;
 
 // ===== Элементы страницы =====
-const cdDays = document.getElementById('cd-days');
-const cdHours = document.getElementById('cd-hours');
-const cdMinutes = document.getElementById('cd-minutes');
-const cdSeconds = document.getElementById('cd-seconds');
-const countdownBox = document.getElementById('countdown');
 
 const signersCount = document.getElementById('signers-count');
 const progressBar = document.getElementById('progress-bar');
@@ -20,38 +15,6 @@ const textArea = document.getElementById('initiative-text');
 const charCount = document.getElementById('char-count');
 const publishBtn = document.getElementById('publish-btn');
 const publishError = document.getElementById('publish-error');
-
-// ===== Таймер (предпросмотр 30 дней) =====
-const deadline = Date.now() + COLLECT_DAYS * 24 * 60 * 60 * 1000;
-
-function pad(value) {
-    return String(value).padStart(2, '0');
-}
-
-function renderCountdown() {
-    const diff = deadline - Date.now();
-
-    if (diff <= 0) {
-        countdownBox.classList.add('is-finished');
-        countdownBox.innerHTML = '<div class="countdown-cell" style="grid-column: 1 / -1"><span class="countdown-value">Время сбора подписей истекло</span></div>';
-        clearInterval(countdownTimer);
-        return;
-    }
-
-    const seconds = Math.floor(diff / 1000);
-    const days = Math.floor(seconds / 86400);
-    const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-
-    cdDays.textContent = days;
-    cdHours.textContent = pad(hours);
-    cdMinutes.textContent = pad(minutes);
-    cdSeconds.textContent = pad(secs);
-}
-
-const countdownTimer = setInterval(renderCountdown, 1000);
-renderCountdown();
 
 // ===== Блок подписей (пока предпросмотр) =====
 signersCount.textContent = '0';

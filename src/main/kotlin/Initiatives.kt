@@ -1,4 +1,4 @@
-package app.Mainfabric
+﻿package app.Mainfabric
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -15,8 +15,12 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.slf4j.Logger
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -29,12 +33,21 @@ private val ALLOWED_CATEGORIES = setOf(
     "dormitory", "sport", "science", "creativity", "digital", "academic", "profkom", "other"
 )
 
+/** Статусы модерации инициативы. */
+private const val STATUS_PENDING = "pending"
+private const val STATUS_APPROVED = "approved"
+private const val STATUS_REJECTED = "rejected"
+private val ALLOWED_STATUSES = setOf(STATUS_PENDING, STATUS_APPROVED, STATUS_REJECTED)
+
 @Serializable
 data class InitiativeDto(
     val id: String,
     val title: String,
     val description: String,
     val category: String,
+    val status: String,
+    val rejectionReason: String? = null,
+    val publishedAt: String? = null,
     val voteCount: Int,
     val votedByMe: Boolean,
     val isMine: Boolean,
@@ -46,8 +59,36 @@ data class InitiativeListResponse(val items: List<InitiativeDto>, val limit: Int
 
 @Serializable data class VoteResponse(val voteCount: Int, val votedByMe: Boolean)
 
-class InitiativeService(config: ApplicationConfig) {
+/** Инициатива в очереди модерации: автор виден администратору. */
+@Serializable
+data class ModerationItemDto(
+    val id: String,
+    val title: String,
+    val description: String,
+    val category: String,
+    val status: String,
+    val rejectionReason: String? = null,
+    val authorEmail: String,
+    val createdAt: String
+)
+
+@Serializable data class ModerationCounts(val pending: Long, val approved: Long, val rejected: Long)
+
+@Serializable data class ModerationListResponse(val items: List<ModerationItemDto>, val counts: ModerationCounts)
+
+@Serializable data class RejectRequest(val reason: String)
+
+class InitiativeService(
+    config: ApplicationConfig,
+    private val mailer: Mailer,
+    private val log: Logger
+) {
     private val voteSecret = config.property("voting.secret").getString().toByteArray()
+
+    /** Почты администраторов (модераторов) из конфигурации. */
+    private val adminEmails = config.property("moderation.admins").getList()
+        .map { it.trim().lowercase() }
+        .toSet()
 
     /** Анонимный идентификатор голоса: без секрета по нему нельзя восстановить пользователя,
      *  а для разных инициатив у одного человека получаются несвязанные значения. */
@@ -62,9 +103,23 @@ class InitiativeService(config: ApplicationConfig) {
         title = row[Initiatives.title],
         description = row[Initiatives.description],
         category = row[Initiatives.category],
+        status = row[Initiatives.status],
+        rejectionReason = row[Initiatives.rejectionReason],
+        publishedAt = row[Initiatives.publishedAt]?.toString(),
         voteCount = row[Initiatives.voteCount],
         votedByMe = voted,
         isMine = row[Initiatives.authorId].value == userId,
+        createdAt = row[Initiatives.createdAt].toString()
+    )
+
+    private fun toModerationDto(row: ResultRow, authorEmail: String) = ModerationItemDto(
+        id = row[Initiatives.id].value.toString(),
+        title = row[Initiatives.title],
+        description = row[Initiatives.description],
+        category = row[Initiatives.category],
+        status = row[Initiatives.status],
+        rejectionReason = row[Initiatives.rejectionReason],
+        authorEmail = authorEmail,
         createdAt = row[Initiatives.createdAt].toString()
     )
 
@@ -84,11 +139,54 @@ class InitiativeService(config: ApplicationConfig) {
         return count
     }
 
+    private fun userEmailTx(userId: UUID): String =
+        Users.selectAll().where { Users.id eq userId }.firstOrNull()?.get(Users.email) ?: ""
+
+    private fun isAdminTx(userId: UUID): Boolean = userEmailTx(userId) in adminEmails
+
+    private fun requireAdmin(userId: UUID) {
+        if (!isAdminTx(userId)) {
+            throw ApiException(HttpStatusCode.Forbidden, "forbidden", "Недостаточно прав")
+        }
+    }
+
+    private fun requirePublished(row: ResultRow) {
+        if (row[Initiatives.status] != STATUS_APPROVED) {
+            throw ApiException(
+                HttpStatusCode.Conflict,
+                "not_published",
+                "Подписать можно только опубликованную инициативу"
+            )
+        }
+        val publishedAt = row[Initiatives.publishedAt]
+        if (publishedAt != null && publishedAt + 30.days <= Clock.System.now()) {
+            throw ApiException(HttpStatusCode.Conflict, "voting_closed", "Сбор подписей завершён")
+        }
+    }
+
+    private fun countByStatus(status: String): Long =
+        Initiatives.selectAll().where { Initiatives.status eq status }.count()
+
+    suspend fun me(userId: UUID): MeResponse = withContext(Dispatchers.IO) {
+        transaction {
+            val email = userEmailTx(userId)
+            if (email.isEmpty()) {
+                throw ApiException(HttpStatusCode.Unauthorized, "unauthorized", "Требуется вход")
+            }
+            MeResponse(userId.toString(), email, email in adminEmails)
+        }
+    }
+
     suspend fun list(userId: UUID, limit: Int, offset: Long): InitiativeListResponse =
         withContext(Dispatchers.IO) {
             transaction {
-                val total = Initiatives.selectAll().count()
+                // Видны все опубликованные инициативы + собственные (в любом статусе)
+                val total = Initiatives.selectAll()
+                    .where { (Initiatives.status eq STATUS_APPROVED) or (Initiatives.authorId eq userId) }
+                    .count()
+
                 val rows = Initiatives.selectAll()
+                    .where { (Initiatives.status eq STATUS_APPROVED) or (Initiatives.authorId eq userId) }
                     .orderBy(Initiatives.voteCount to SortOrder.DESC, Initiatives.createdAt to SortOrder.DESC)
                     .limit(limit)
                     .offset(offset)
@@ -112,7 +210,15 @@ class InitiativeService(config: ApplicationConfig) {
         }
 
     suspend fun get(userId: UUID, id: UUID): InitiativeDto = withContext(Dispatchers.IO) {
-        transaction { toDto(findRow(id), userId, hasVoted(userId, id)) }
+        transaction {
+            val row = findRow(id)
+            val isAuthor = row[Initiatives.authorId].value == userId
+            // Чужие неопубликованные инициативы не показываем вообще
+            if (row[Initiatives.status] != STATUS_APPROVED && !isAuthor && !isAdminTx(userId)) {
+                throw ApiException(HttpStatusCode.NotFound, "not_found", "Инициатива не найдена")
+            }
+            toDto(row, userId, hasVoted(userId, id))
+        }
     }
 
     suspend fun create(userId: UUID, title: String, description: String, category: String): InitiativeDto {
@@ -135,6 +241,7 @@ class InitiativeService(config: ApplicationConfig) {
                     it[Initiatives.title] = t
                     it[Initiatives.description] = d
                     it[Initiatives.category] = c
+                    // status не задаём: сработает DEFAULT 'pending'
                 }.value
                 toDto(findRow(newId), userId, false)
             }
@@ -154,7 +261,8 @@ class InitiativeService(config: ApplicationConfig) {
 
     suspend fun vote(userId: UUID, id: UUID): VoteResponse = withContext(Dispatchers.IO) {
         transaction {
-            findRow(id)
+            val row = findRow(id)
+            requirePublished(row)
             val hash = voterHash(userId, id)
             Votes.insertIgnore {      // повторный голос игнорируется
                 it[Votes.initiativeId] = id
@@ -170,6 +278,107 @@ class InitiativeService(config: ApplicationConfig) {
             val hash = voterHash(userId, id)
             Votes.deleteWhere { (Votes.initiativeId eq id) and (Votes.voterHash eq hash) }
             VoteResponse(recount(id), false)
+        }
+    }
+
+    // ===== Модерация =====
+
+    suspend fun listForModeration(
+        adminId: UUID,
+        status: String?,
+        limit: Int,
+        offset: Long
+    ): ModerationListResponse = withContext(Dispatchers.IO) {
+        transaction {
+            requireAdmin(adminId)
+
+            val rows = if (status == null) {
+                Initiatives.selectAll()
+                    .orderBy(Initiatives.createdAt to SortOrder.DESC)
+                    .limit(limit)
+                    .offset(offset)
+                    .toList()
+            } else {
+                Initiatives.selectAll()
+                    .where { Initiatives.status eq status }
+                    // Очередь модерации — от старых к новым, остальное — от новых к старым
+                    .orderBy(Initiatives.createdAt to if (status == STATUS_PENDING) SortOrder.ASC else SortOrder.DESC)
+                    .limit(limit)
+                    .offset(offset)
+                    .toList()
+            }
+
+            val authorIds = rows.map { it[Initiatives.authorId] }
+            val emailById = if (authorIds.isEmpty()) emptyMap() else
+                Users.selectAll().where { Users.id inList authorIds }
+                    .associate { it[Users.id].value to it[Users.email] }
+
+            ModerationListResponse(
+                items = rows.map { toModerationDto(it, emailById[it[Initiatives.authorId].value] ?: "") },
+                counts = ModerationCounts(
+                    pending = countByStatus(STATUS_PENDING),
+                    approved = countByStatus(STATUS_APPROVED),
+                    rejected = countByStatus(STATUS_REJECTED)
+                )
+            )
+        }
+    }
+
+    suspend fun approve(adminId: UUID, id: UUID): ModerationItemDto {
+        val (dto, email, title) = withContext(Dispatchers.IO) {
+            transaction {
+                requireAdmin(adminId)
+                findRow(id)
+                Initiatives.update({ Initiatives.id eq id }) {
+                    it[status] = STATUS_APPROVED
+                    it[rejectionReason] = null
+                    it[moderatedAt] = Clock.System.now()
+                    // Сбор подписей начинается именно с публикации
+                    it[publishedAt] = Clock.System.now()
+                }
+                val row = findRow(id)
+                val authorEmail = userEmailTx(row[Initiatives.authorId].value)
+                Triple(toModerationDto(row, authorEmail), authorEmail, row[Initiatives.title])
+            }
+        }
+        notifyAuthor(email, title, approved = true, reason = null)
+        return dto
+    }
+
+    suspend fun reject(adminId: UUID, id: UUID, rawReason: String): ModerationItemDto {
+        val reason = rawReason.trim()
+        if (reason.isEmpty() || reason.length > 500) {
+            throw ApiException(
+                HttpStatusCode.BadRequest,
+                "validation_failed",
+                "Укажите причину отклонения (до 500 символов)"
+            )
+        }
+        val (dto, email, title) = withContext(Dispatchers.IO) {
+            transaction {
+                requireAdmin(adminId)
+                findRow(id)
+                Initiatives.update({ Initiatives.id eq id }) {
+                    it[status] = STATUS_REJECTED
+                    it[rejectionReason] = reason
+                    it[moderatedAt] = Clock.System.now()
+                }
+                val row = findRow(id)
+                val authorEmail = userEmailTx(row[Initiatives.authorId].value)
+                Triple(toModerationDto(row, authorEmail), authorEmail, row[Initiatives.title])
+            }
+        }
+        notifyAuthor(email, title, approved = false, reason = reason)
+        return dto
+    }
+
+    private suspend fun notifyAuthor(email: String, title: String, approved: Boolean, reason: String?) {
+        if (!mailer.enabled || email.isEmpty()) return
+        try {
+            mailer.sendModerationResult(email, title, approved, reason)
+        } catch (e: Exception) {
+            // Недоступная почта не должна отменять решение модератора
+            log.error("Failed to send moderation email to {}", email, e)
         }
     }
 }
@@ -200,6 +409,29 @@ fun Route.initiativeRoutes(service: InitiativeService) {
                     put { call.respond(service.vote(call.userId(), call.initiativeId())) }
                     delete { call.respond(service.unvote(call.userId(), call.initiativeId())) }
                 }
+            }
+        }
+    }
+}
+
+fun Route.moderationRoutes(service: InitiativeService) {
+    authenticate("auth-jwt") {
+        route("/admin/initiatives") {
+            get {
+                val status = call.request.queryParameters["status"]
+                if (status != null && status !in ALLOWED_STATUSES) {
+                    throw ApiException(HttpStatusCode.BadRequest, "invalid_status", "Неизвестный статус")
+                }
+                val limit = (call.request.queryParameters["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 200)
+                val offset = (call.request.queryParameters["offset"]?.toLongOrNull() ?: 0L).coerceAtLeast(0L)
+                call.respond(service.listForModeration(call.userId(), status, limit, offset))
+            }
+            post("/{id}/approve") {
+                call.respond(service.approve(call.userId(), call.initiativeId()))
+            }
+            post("/{id}/reject") {
+                val body = call.receive<RejectRequest>()
+                call.respond(service.reject(call.userId(), call.initiativeId(), body.reason))
             }
         }
     }
