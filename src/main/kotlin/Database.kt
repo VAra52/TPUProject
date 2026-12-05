@@ -8,9 +8,12 @@ import org.jetbrains.exposed.v1.jdbc.Database
 
 fun Application.configureDatabase() {
     val cfg = environment.config
+    val host = cfg.property("database.host").getString()
+    val port = cfg.property("database.port").getString()
+    val name = cfg.property("database.name").getString()
 
     val hikari = HikariConfig().apply {
-        jdbcUrl = cfg.property("database.url").getString()
+        jdbcUrl = "jdbc:postgresql://$host:$port/$name"
         username = cfg.property("database.user").getString()
         password = cfg.property("database.password").getString()
         maximumPoolSize = cfg.property("database.maxPoolSize").getString().toInt()
@@ -18,13 +21,11 @@ fun Application.configureDatabase() {
     }
     val dataSource = HikariDataSource(hikari)
 
-    // Применяет файлы из resources/db/migration (сейчас V1__init.sql)
     Flyway.configure()
         .dataSource(dataSource)
         .load()
         .migrate()
 
-    // Подключаем Exposed к тому же пулу соединений
     Database.connect(dataSource)
 
     monitor.subscribe(ApplicationStopped) { dataSource.close() }

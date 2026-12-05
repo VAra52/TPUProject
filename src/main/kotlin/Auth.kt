@@ -72,16 +72,29 @@ class AuthService(
     private val maxAttempts = config.property("auth.maxAttempts").getString().toInt()
     private val devPrintCode = config.property("auth.devPrintCode").getString().toBoolean()
     private val codeSecret = config.property("auth.codeSecret").getString().toByteArray()
+    private val resendCooldownMillis = 60_000L
     private val random = SecureRandom()
 
     suspend fun requestCode(rawEmail: String) {
         val email = normalizeEmail(rawEmail)
         val code = "%06d".format(random.nextInt(1_000_000))
         val codeHash = hash(email, code)
-        val expiresAt = System.currentTimeMillis() + ttlMillis
+        val now = System.currentTimeMillis()
+        val expiresAt = now + ttlMillis
 
         withContext(Dispatchers.IO) {
             transaction {
+                val previous = LoginCodes.selectAll().where { LoginCodes.email eq email }.firstOrNull()
+                if (previous != null) {
+                    val sentAt = previous[LoginCodes.expiresAt] - ttlMillis
+                    if (now - sentAt < resendCooldownMillis) {
+                        throw ApiException(
+                            HttpStatusCode.TooManyRequests,
+                            "too_many_requests",
+                            "Код уже отправлен, повторите через минуту"
+                        )
+                    }
+                }
                 LoginCodes.deleteWhere { LoginCodes.email eq email }   // старый код отменяется
                 LoginCodes.insert {
                     it[LoginCodes.email] = email
