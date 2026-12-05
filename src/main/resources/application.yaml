@@ -43,7 +43,7 @@ moderation:
     - "aak454@tpu.ru"          # почта администратора (модератора)
 
 cors:
-  allowAnyHost: true
+  allowAnyHost: false
   allowedOrigins:
     - "http://localhost:63342"
     - "http://localhost:8000"

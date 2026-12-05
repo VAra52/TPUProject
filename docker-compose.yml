@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: fabric
       POSTGRES_PASSWORD: fabric
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init:/docker-entrypoint-initdb.d:ro
