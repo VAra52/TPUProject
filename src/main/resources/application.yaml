@@ -24,8 +24,8 @@ auth:
   allowedDomains:
     - "tpu.ru"                      # домен университета
   codeTtlMinutes: 10
-  maxAttempts: 5
-  devPrintCode: "$DEV_PRINT_CODE:true"             # код пишется в письмо
+  maxAttempts: 10
+  devPrintCode: "$DEV_PRINT_CODE:true"             # true — код пишется в лог (только для разработки)
   codeSecret: "$CODE_SECRET:dev-code-secret-change-me"
 
 jwt:
@@ -43,7 +43,7 @@ moderation:
     - "aak454@tpu.ru"          # почта администратора (модератора)
 
 cors:
-  allowAnyHost: false
+  allowAnyHost: true
   allowedOrigins:
     - "http://localhost:63342"
     - "http://localhost:8000"

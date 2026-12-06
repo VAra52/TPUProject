@@ -152,6 +152,8 @@ h2 {
 .form-actions {
     display: flex;
     justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .btn {
@@ -164,8 +166,14 @@ h2 {
     transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 
-.btn:active {
+.btn:active:not(:disabled) {
     transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
 }
 
 .btn-primary {
@@ -174,8 +182,26 @@ h2 {
     box-shadow: 0 6px 16px rgba(38, 179, 3, 0.28);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
     background: var(--accent-dark);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--accent-dark);
+    border: 1px solid rgba(38, 179, 3, 0.45);
+    box-shadow: none;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(38, 179, 3, 0.08);
+}
+
+.resend-hint {
+    display: none;
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: #4a4a4a;
 }
 
 .error-message-email,
